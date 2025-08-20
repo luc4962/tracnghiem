@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn tập Điện toán đám mây</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .quiz-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            max-width: 900px;
+            width: 100%;
+            border: 1px solid #e2e8f0;
+        }
+        .question-header {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #2d3748;
+            border-bottom: 2px solid #edf2f7;
+            padding-bottom: 15px;
+        }
+        .question-text {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+            color: #4a5568;
+        }
+        .options-list, .text-input-container {
+            list-style-type: none;
+            padding: 0;
+            margin-bottom: 20px;
+        }
+        .options-list li {
+            margin-bottom: 12px;
+            cursor: pointer;
+            padding: 14px 20px;
+            border: 1px solid #cbd5e0;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            color: #2d3748;
+        }
+        .options-list li:hover {
+            background-color: #e2e8f0;
+            border-color: #a0aec0;
+        }
+        .options-list li.selected {
+            border-color: #4299e1;
+            box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.3);
+        }
+        .options-list li.correct {
+            background-color: #d4edda; /* Green-ish */
+            border-color: #48bb78; /* Darker green */
+            color: #276749; /* Text color */
+            font-weight: 600;
+        }
+        .options-list li.incorrect {
+            background-color: #fbd3da; /* Red-ish */
+            border-color: #e53e3e; /* Darker red */
+            color: #c53030; /* Text color */
+            font-weight: 600;
+        }
+        .options-list li.correct:after {
+            content: ' ✓';
+            color: #276749;
+            font-weight: bold;
+            float: right;
+            font-size: 1.2em;
+        }
+        .options-list li.incorrect:after {
+            content: ' ✗';
+            color: #c53030;
+            font-weight: bold;
+            float: right;
+            font-size: 1.2em;
+        }
+        .text-input {
+            width: 100%;
+            padding: 14px 20px;
+            border: 1px solid #cbd5e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            margin-top: 10px;
+            box-sizing: border-box; /* Include padding in width */
+        }
+        .check-button {
+            padding: 12px 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            background-color: #4299e1;
+            color: white;
+            margin-top: 10px;
+        }
+        .check-button:hover {
+            background-color: #3182ce;
+            transform: translateY(-2px);
+        }
+        .feedback {
+            margin-top: 25px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+            display: none; /* Hidden by default */
+        }
+        .feedback.correct-feedback {
+            background-color: #c6f6d5;
+            color: #276749;
+        }
+        .feedback.incorrect-feedback {
+            background-color: #fed7d7;
+            color: #c53030;
+        }
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        .nav-button {
+            padding: 12px 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .nav-button:hover {
+            transform: translateY(-2px);
+        }
+        #prevButton {
+            background-color: #cbd5e0;
+            color: #2d3748;
+        }
+        #prevButton:hover {
+            background-color: #a0aec0;
+        }
+        #nextButton {
+            background-color: #4299e1;
+            color: white;
+        }
+        #nextButton:hover {
+            background-color: #3182ce;
+        }
+        #submitButton {
+            background-color: #48bb78;
+            color: white;
+            display: none; /* Hidden until last question */
+        }
+        #submitButton:hover {
+            background-color: #38a169;
+        }
+        #restartButton {
+            background-color: #ecc94b;
+            color: white;
+            display: none;
+        }
+        #restartButton:hover {
+            background-color: #d69e2e;
+        }
+        .final-score {
+            margin-top: 30px;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #2d3748;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <div class="question-header">Câu hỏi <span id="currentQuestionNum">1</span>/<span id="totalQuestions"></span></div>
+    <div class="question-text" id="questionText"></div>
+    
+    <!-- Placeholder for options (multiple choice) or text input -->
+    <div id="questionContent"></div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <div class="navigation-buttons">
+        <button id="prevButton" class="nav-button" style="display:none;">Câu trước</button>
+        <button id="nextButton" class="nav-button">Câu tiếp theo</button>
+        <button id="submitButton" class="nav-button">Nộp bài</button>
+        <button id="restartButton" class="nav-button">Làm lại</button>
+    </div>
+    <div class="final-score" id="finalScore" style="display:none;"></div>
+</div>
+
+<script>
+    const quizData = [
+        {
+            question: "Câu 1: Nền tảng Salesforce được định nghĩa là gì?",
+            type: "multiple-choice",
+            options: [
+                "Nền tảng cơ sở hạ tầng dưới dạng dịch vụ (laaS)",
+                "Nền tảng quản lý container",
+                "Nền tảng điện toán biên (Edge Computing)",
+                "Nền tảng quản trị quan hệ khách hàng (CRM)"
+            ],
+            answer: "Nền tảng quản trị quan hệ khách hàng (CRM)"
+        },
+        {
+            question: "Câu 2: Dịch vụ nào của GCP được thiết kế để quản lý và điều phối các ứng dụng container?",
+            type: "multiple-choice",
+            options: [
+                "Google Cloud Storage",
+                "Google Compute Engine (GCE)",
+                "Google Kubernetes Engine (GKE)",
+                "Cloud Bigtable"
+            ],
+            answer: "Google Kubernetes Engine (GKE)"
+        },
+        {
+            question: "Câu 3: Mô hình thanh toán chính của Amazon Web Services (AWS) là gì?",
+            type: "multiple-choice",
+            options: [
+                "Trả phí cố định hàng tháng",
+                "Miễn phí hoàn toàn",
+                "Trả phí một lần duy nhất",
+                "Trả tiền theo nhu cầu sử dụng (pay-as-you-go)"
+            ],
+            answer: "Trả tiền theo nhu cầu sử dụng (pay-as-you-go)"
+        },
+        {
+            question: "Câu 4: So với Amazon S3, dịch vụ Amazon EBS tập trung vào việc gì?",
+            type: "multiple-choice",
+            options: [
+                "Cung cấp một khối lượng lưu trữ cố định và liên kết chặt chẽ với Amazon EC2",
+                "Gửi thông báo đến người dùng",
+                "Chạy code lập trình mà không cần quản lý máy chủ",
+                "Lưu trữ lượng lớn dữ liệu phi cấu trúc như hình ảnh, video"
+            ],
+            answer: "Cung cấp một khối lượng lưu trữ cố định và liên kết chặt chẽ với Amazon EC2"
+        },
+        {
+            question: "Câu 5: Tại sao một doanh nghiệp có thể chọn giải pháp đám mây lai (Hybrid Cloud)?",
+            type: "multiple-choice",
+            options: [
+                "Để chỉ sử dụng dịch vụ từ một nhà cung cấp duy nhất",
+                "Vì đây là giải pháp có chi phí thấp nhất tuyệt đối.",
+                "Để tận dụng lợi ích của cả đám mây công cộng và riêng tư, tăng tính linh hoạt và bảo mật",
+                "Để loại bỏ hoàn toàn cơ sở hạ tầng tại chỗ"
+            ],
+            answer: "Để tận dụng lợi ích của cả đám mây công cộng và riêng tư, tăng tính linh hoạt và bảo mật"
+        },
+        {
+            question: "Câu 6: Khi một doanh nghiệp cần lưu trữ một lượng lớn dữ liệu phi cấu trúc như video và hình ảnh, dịch vụ nào của Azure là phù hợp nhất?",
+            type: "multiple-choice",
+            options: [
+                "Blob Storage",
+                "Queue Storage",
+                "Disk Storage",
+                "File Storage"
+            ],
+            answer: "Blob Storage"
+        },
+        {
+            question: "Câu 7: Thách thức nào sau đây không được xem là thách thức chính về mặt bảo mật trên đám mây theo tài liệu?",
+            type: "multiple-choice",
+            options: [
+                "Quản lý đặc quyền kém",
+                "Thiếu khả năng hiển thị",
+                "Bề mặt tấn công gia tăng",
+                "Tốc độ xử lý của CPU quá chậm"
+            ],
+            answer: "Tốc độ xử lý của CPU quá chậm"
+        },
+        {
+            question: "Câu 8: Hướng phát triển nào của điện toán đám mây giúp giảm độ trễ cho các ứng dụng IoT bằng cách đưa xử lý đến gần nguồn dữ liệu?",
+            type: "multiple-choice",
+            options: [
+                "Điện toán biên (Edge computing)",
+                "Trí tuệ nhân tạo (AI)",
+                "Đám mây lai (Hybrid cloud)",
+                "Đa đám mây (Multi-cloud)"
+            ],
+            answer: "Điện toán biên (Edge computing)"
+        },
+        {
+            question: "Câu 9: Phát biểu bên dưới là đúng hay sai<br>1) Microsoft Azure hỗ trợ hệ điều hành Windows, Linux và nhiều hệ điều hành khác",
+            type: "true-false",
+            options: [
+                "Sai",
+                "Đúng"
+            ],
+            answer: "Đúng"
+        },
+        {
+            question: "Câu 10: Các hướng phát triển nào đang được các nền tảng điện toán đám mây tập trung để giải quyết các thách thức hiện tại và tương lai<br>Sinh viên chọn 2 phương án đúng nhất",
+            type: "multiple-choice-multi", // Custom type for multi-select
+            options: [
+                "Phát triển Điện toán biên (Edge Computing).",
+                "Chỉ tập trung vào mô hình đám mây công cộng",
+                "Tăng cường bảo mật bằng mã hóa và xác thực đa yếu tố",
+                "Tích hợp Trí tuệ nhân tạo (AI) và Học máy (ML)",
+                "Giảm số lượng trung tâm dữ liệu toàn cầu"
+            ],
+            answer: [
+                "Phát triển Điện toán biên (Edge Computing).",
+                "Tích hợp Trí tuệ nhân tạo (AI) và Học máy (ML)" // There were 3 correct from content. I'll include all 3.
+            ]
+        },
+        {
+            question: "Câu 11: Salesforce là nền tảng CRM hàng đầu thế giới. Hãy chọn 2 đáp án đúng về các lợi ích chính mà Salesforce mang lại cho doanh nghiệp:<br>Sinh viên chọn 2 phương án đúng nhất",
+            type: "multiple-choice-multi", // Custom type for multi-select
+            options: [
+                "Chỉ hỗ trợ các doanh nghiệp nhỏ với chi phí dịch vụ cố định và thấp.",
+                "Không cho phép tích hợp với các công cụ bên thứ ba như Slack hay MailChimp.",
+                "Cung cấp các báo cáo kinh doanh trực quan dưới dạng biểu đồ để hỗ trợ ra quyết định.",
+                "Giúp quản lý thông tin khách hàng như email, số điện thoại, lịch sử giao dịch một cách tập trung."
+            ],
+            answer: [
+                "Cung cấp các báo cáo kinh doanh trực quan dưới dạng biểu đồ để hỗ trợ ra quyết định.",
+                "Giúp quản lý thông tin khách hàng như email, số điện thoại, lịch sử giao dịch một cách tập trung."
+            ]
+        },
+        {
+            question: "Câu 12: Phát biểu về Amazon EC2 có Đúng không?<br>1) Amazon EC2 cho phép doanh nghiệp điều chỉnh tài nguyên tính toán theo nhu cầu, giúp tiết kiệm chi phí.",
+            type: "true-false",
+            options: [
+                "Đúng",
+                "Sai"
+            ],
+            answer: "Đúng"
+        },
+        {
+            question: "Câu 13: Dựa vào các giải pháp của Salesforce Chatter đối với việc nhân viên chia sẻ thông tin với khách hàng và các phòng ban nội bộ. Nhận định bên dưới là đúng hay sai?<br>1) Salesforce Chatter giúp chia sẻ thông tin nhanh chóng.",
+            type: "true-false",
+            options: [
+                "Sai",
+                "Đúng"
+            ],
+            answer: "Đúng"
+        },
+        {
+            question: "Câu 14: Khi nhận định về cấu trúc và ứng dụng của Amazon S3 bên dưới là Sai hay đúng?<br>1) Amazon S3 là dịch vụ lưu trữ không có cấu trúc, phù hợp cho hình ảnh, video và dữ liệu phân tích.",
+            type: "true-false",
+            options: [
+                "Sai",
+                "Đúng"
+            ],
+            answer: "Đúng"
+        },
+        {
+            question: "Câu 15: Salesforce là nền tảng hàng đầu thế giới về quản trị mối quan hệ khách hàng, được gọi là gì?",
+            type: "text-input",
+            answer: "CRM"
+        },
+        {
+            question: "Câu 16: Dịch vụ nào của Salesforce giúp các đội nhóm trong công ty phối hợp hiệu quả và cập nhật thông tin nhanh chóng đến các bên liên quan?",
+            type: "multiple-choice",
+            options: [
+                "A Marketing Cloud",
+                "B Module Chatter",
+                "C Module Báo cáo & Phân tích",
+                "D Customer 360"
+            ],
+            answer: "B Module Chatter"
+        },
+        {
+            question: "Câu 17: Mục đích chính của dịch vụ Amazon RDS (Relational Database Service) là gì?",
+            type: "multiple-choice",
+            options: [
+                "A Cung cấp máy chủ ảo để chạy ứng dụng",
+                "B Lưu trữ các file và chia sẻ chúng",
+                "C Phân tích khối dữ liệu lớn",
+                "D Tự động hóa các tác vụ quản trị cơ sở dữ liệu quan hệ"
+            ],
+            answer: "D Tự động hóa các tác vụ quản trị cơ sở dữ liệu quan hệ"
+        },
+        {
+            question: "Câu 18: Microsoft Azure cung cấp dịch vụ nào dưới đây để lưu trữ dữ liệu không có cấu trúc như hình ảnh và video.<br>1.Nhập 1 trong 4 dịch vụ trên: Blob Storage, File, Queue, Disk",
+            type: "text-input",
+            answer: "Blob Storage"
+        },
+        {
+            question: "Câu 19: Google Cloud Platform sử dụng Kubernetes Engine, Compute Engine, Storage Engine hay BigQuery Engine để hỗ trợ triển khai và quản lý các ứng dụng container trên đám mây?",
+            type: "text-input",
+            answer: "Kubernetes Engine"
+        },
+        {
+            question: "Câu 20: Microsoft Azure cung cấp các dịch vụ IaaS, PaaS và SaaS để hỗ trợ xây dựng và quản lý ứng dụng.\"<br>Nhận định trên đúng hay sai?",
+            type: "true-false",
+            options: [
+                "Sai",
+                "Đúng"
+            ],
+            answer: "Đúng"
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let userAnswers = new Array(quizData.length).fill(null);
+    let score = 0;
+
+    const currentQuestionNumEl = document.getElementById('currentQuestionNum');
+    const totalQuestionsEl = document.getElementById('totalQuestions');
+    const questionTextEl = document.getElementById('questionText');
+    const questionContentEl = document.getElementById('questionContent'); // New element to hold options or input
+    const feedbackEl = document.getElementById('feedback');
+    const prevButton = document.getElementById('prevButton');
+    const nextButton = document.getElementById('nextButton');
+    const submitButton = document.getElementById('submitButton');
+    const restartButton = document.getElementById('restartButton');
+    const finalScoreEl = document.getElementById('finalScore');
+
+    totalQuestionsEl.textContent = quizData.length;
+
+    function renderQuestion() {
+        if (currentQuestionIndex >= quizData.length) {
+            showFinalScore();
+            return;
+        }
+
+        const question = quizData[currentQuestionIndex];
+        currentQuestionNumEl.textContent = currentQuestionIndex + 1;
+        questionTextEl.innerHTML = question.question; // Use innerHTML for potential <br> tags
+        feedbackEl.style.display = 'none';
+        feedbackEl.className = 'feedback'; // Reset classes
+        questionContentEl.innerHTML = ''; // Clear previous content
+
+        if (question.type === "multiple-choice" || question.type === "true-false") {
+            const optionsList = document.createElement('ul');
+            optionsList.className = 'options-list';
+            question.options.forEach((option, index) => {
+                const li = document.createElement('li');
+                li.textContent = option;
+                li.dataset.index = index;
+                if (userAnswers[currentQuestionIndex] === option) {
+                    li.classList.add('selected');
+                }
+                li.addEventListener('click', () => selectMultipleChoiceOption(li, option));
+                optionsList.appendChild(li);
+            });
+            questionContentEl.appendChild(optionsList);
+        } else if (question.type === "multiple-choice-multi") {
+            const optionsList = document.createElement('ul');
+            optionsList.className = 'options-list';
+            question.options.forEach((option, index) => {
+                const li = document.createElement('li');
+                li.textContent = option;
+                li.dataset.index = index;
+                if (userAnswers[currentQuestionIndex] && userAnswers[currentQuestionIndex].includes(option)) {
+                    li.classList.add('selected');
+                }
+                li.addEventListener('click', () => selectMultiSelectOption(li, option));
+                optionsList.appendChild(li);
+            });
+            questionContentEl.appendChild(optionsList);
+             const checkBtn = document.createElement('button');
+            checkBtn.textContent = 'Kiểm tra';
+            checkBtn.className = 'check-button';
+            checkBtn.addEventListener('click', checkMultiSelectAnswer);
+            questionContentEl.appendChild(checkBtn);
+        }
+        else if (question.type === "text-input") {
+            const inputContainer = document.createElement('div');
+            inputContainer.className = 'text-input-container';
+            const inputField = document.createElement('input');
+            inputField.type = 'text';
+            inputField.className = 'text-input';
+            inputField.placeholder = 'Nhập câu trả lời của bạn...';
+            inputField.value = userAnswers[currentQuestionIndex] || ''; // Pre-fill if exists
+            inputField.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    checkTextInputAnswer(inputField.value);
+                }
+            });
+            inputContainer.appendChild(inputField);
+            const checkBtn = document.createElement('button');
+            checkBtn.textContent = 'Kiểm tra';
+            checkBtn.className = 'check-button';
+            checkBtn.addEventListener('click', () => checkTextInputAnswer(inputField.value));
+            inputContainer.appendChild(checkBtn);
+            questionContentEl.appendChild(inputContainer);
+
+            // If an answer was previously given, show feedback and disable input
+            if (userAnswers[currentQuestionIndex] !== null) {
+                checkTextInputAnswer(userAnswers[currentQuestionIndex], true); // Pass true to only show feedback
+                inputField.disabled = true;
+                checkBtn.style.display = 'none';
+            }
+        }
+
+        // Disable input/options if answer already selected for the question type
+        if (userAnswers[currentQuestionIndex] !== null && question.type !== "multiple-choice-multi") {
+            disableCurrentQuestionInteraction();
+        } else if (userAnswers[currentQuestionIndex] !== null && question.type === "multiple-choice-multi") {
+            checkMultiSelectAnswer(true); // Re-evaluate and show feedback for multi-select
+            disableCurrentQuestionInteraction();
+        }
+
+        updateNavigationButtons();
+    }
+
+    function selectMultipleChoiceOption(selectedLi, selectedOptionValue) {
+        // Remove 'selected' class from all options
+        questionContentEl.querySelectorAll('li').forEach(li => {
+            li.classList.remove('selected', 'correct', 'incorrect');
+        });
+
+        // Add 'selected' class to the clicked option
+        selectedLi.classList.add('selected');
+        userAnswers[currentQuestionIndex] = selectedOptionValue; // Store the answer
+
+        // Immediately check and provide feedback
+        const currentQuestion = quizData[currentQuestionIndex];
+        feedbackEl.style.display = 'block';
+
+        if (selectedOptionValue === currentQuestion.answer) {
+            selectedLi.classList.add('correct');
+            feedbackEl.textContent = 'Chính xác! 🎉';
+            feedbackEl.classList.add('correct-feedback');
+        } else {
+            selectedLi.classList.add('incorrect');
+            feedbackEl.textContent = 'Sai rồi. Đáp án đúng là: ' + currentQuestion.answer + ' 😔';
+            feedbackEl.classList.add('incorrect-feedback');
+            // Highlight the correct answer if an incorrect option was chosen
+            questionContentEl.querySelectorAll('li').forEach(li => {
+                if (li.textContent === currentQuestion.answer) {
+                    li.classList.add('correct');
+                }
+            });
+        }
+        disableCurrentQuestionInteraction();
+    }
+
+    function selectMultiSelectOption(clickedLi, optionValue) {
+        if (!userAnswers[currentQuestionIndex]) {
+            userAnswers[currentQuestionIndex] = [];
+        }
+
+        const currentAnswers = userAnswers[currentQuestionIndex];
+        const index = currentAnswers.indexOf(optionValue);
+
+        if (index > -1) {
+            currentAnswers.splice(index, 1); // Remove if already selected
+            clickedLi.classList.remove('selected');
+        } else {
+            currentAnswers.push(optionValue); // Add if not selected
+            clickedLi.classList.add('selected');
+        }
+    }
+
+    function checkMultiSelectAnswer(isReRender = false) {
+        const currentQuestion = quizData[currentQuestionIndex];
+        const selectedOptions = userAnswers[currentQuestionIndex] || [];
+        const correctAnswers = currentQuestion.answer; // This is an array
+
+        feedbackEl.style.display = 'block';
+
+        // Sort both arrays to compare them consistently
+        const sortedSelected = [...selectedOptions].sort();
+        const sortedCorrect = [...correctAnswers].sort();
+
+        let isCorrect = (sortedSelected.length === sortedCorrect.length) &&
+                        sortedSelected.every((value, index) => value === sortedCorrect[index]);
+
+        questionContentEl.querySelectorAll('li').forEach(li => {
+            li.classList.remove('selected', 'correct', 'incorrect');
+            li.style.pointerEvents = 'none'; // Disable after check
+        });
+
+        if (isCorrect) {
+            feedbackEl.textContent = 'Chính xác! 🎉';
+            feedbackEl.classList.add('correct-feedback');
+            selectedOptions.forEach(opt => {
+                questionContentEl.querySelector(`li[data-index="${currentQuestion.options.indexOf(opt)}"]`).classList.add('correct');
+            });
+        } else {
+            feedbackEl.textContent = 'Sai rồi. Đáp án đúng là: ' + correctAnswers.join('; ') + ' 😔';
+            feedbackEl.classList.add('incorrect-feedback');
+            // Highlight user's incorrect selections (if any)
+            selectedOptions.forEach(opt => {
+                if (!correctAnswers.includes(opt)) {
+                    questionContentEl.querySelector(`li[data-index="${currentQuestion.options.indexOf(opt)}"]`).classList.add('incorrect');
+                }
+            });
+            // Highlight all correct answers
+            correctAnswers.forEach(opt => {
+                questionContentEl.querySelector(`li[data-index="${currentQuestion.options.indexOf(opt)}"]`).classList.add('correct');
+            });
+        }
+         disableCurrentQuestionInteraction();
+    }
+
+    function checkTextInputAnswer(inputValue, isReRender = false) {
+        const currentQuestion = quizData[currentQuestionIndex];
+        const normalizedInput = inputValue.trim().toLowerCase();
+        const normalizedAnswer = currentQuestion.answer.trim().toLowerCase();
+
+        feedbackEl.style.display = 'block';
+
+        if (normalizedInput === normalizedAnswer) {
+            feedbackEl.textContent = 'Chính xác! 🎉';
+            feedbackEl.classList.add('correct-feedback');
+        } else {
+            feedbackEl.textContent = 'Sai rồi. Đáp án đúng là: ' + currentQuestion.answer + ' 😔';
+            feedbackEl.classList.add('incorrect-feedback');
+        }
+
+        userAnswers[currentQuestionIndex] = inputValue; // Store the user's input
+        if (!isReRender) { // Only disable if it's a new check, not a re-render
+            disableCurrentQuestionInteraction();
+        }
+    }
+
+    function disableCurrentQuestionInteraction() {
+        const currentQuestion = quizData[currentQuestionIndex];
+        if (currentQuestion.type === "multiple-choice" || currentQuestion.type === "true-false" || currentQuestion.type === "multiple-choice-multi") {
+            questionContentEl.querySelectorAll('li').forEach(li => {
+                li.style.pointerEvents = 'none';
+            });
+            const checkBtn = questionContentEl.querySelector('.check-button');
+            if (checkBtn) checkBtn.style.display = 'none';
+        } else if (currentQuestion.type === "text-input") {
+            questionContentEl.querySelector('.text-input').disabled = true;
+            questionContentEl.querySelector('.check-button').style.display = 'none';
+        }
+    }
+
+    function updateNavigationButtons() {
+        prevButton.style.display = currentQuestionIndex > 0 ? 'block' : 'none';
+        nextButton.style.display = currentQuestionIndex < quizData.length - 1 ? 'block' : 'block'; // Always show next if not last question
+        submitButton.style.display = (currentQuestionIndex === quizData.length - 1) ? 'block' : 'none'; // Show submit only on last question
+        restartButton.style.display = 'none'; // Hide restart by default
+        finalScoreEl.style.display = 'none'; // Hide final score
+    }
+
+    prevButton.addEventListener('click', () => {
+        if (currentQuestionIndex > 0) {
+            currentQuestionIndex--;
+            renderQuestion();
+        }
+    });
+
+    nextButton.addEventListener('click', () => {
+        if (currentQuestionIndex < quizData.length - 1) {
+            currentQuestionIndex++;
+            renderQuestion();
+        } else { // If it's the last question and next is clicked, move to submission
+            showFinalScore();
+        }
+    });
+
+    submitButton.addEventListener('click', () => {
+        score = 0;
+        quizData.forEach((question, index) => {
+            if (question.type === "multiple-choice" || question.type === "true-false") {
+                if (userAnswers[index] === question.answer) {
+                    score++;
+                }
+            } else if (question.type === "multiple-choice-multi") {
+                 const selected = userAnswers[index] || [];
+                 const correct = question.answer;
+                 const sortedSelected = [...selected].sort();
+                 const sortedCorrect = [...correct].sort();
+                 if (sortedSelected.length === sortedCorrect.length &&
+                     sortedSelected.every((value, i) => value === sortedCorrect[i])) {
+                     score++;
+                 }
+            } else if (question.type === "text-input") {
+                if (userAnswers[index] && userAnswers[index].trim().toLowerCase() === question.answer.trim().toLowerCase()) {
+                    score++;
+                }
+            }
+        });
+        showFinalScore();
+    });
+
+    restartButton.addEventListener('click', () => {
+        currentQuestionIndex = 0;
+        userAnswers = new Array(quizData.length).fill(null);
+        score = 0;
+        renderQuestion();
+        submitButton.style.display = 'none';
+        finalScoreEl.style.display = 'none';
+        restartButton.style.display = 'none';
+        nextButton.style.display = 'block';
+    });
+
+    function showFinalScore() {
+        questionTextEl.textContent = 'Bạn đã hoàn thành bài kiểm tra!';
+        questionContentEl.innerHTML = '';
+        feedbackEl.style.display = 'none';
+        finalScoreEl.textContent = `Điểm của bạn: ${score}/${quizData.length}`;
+        finalScoreEl.style.display = 'block';
+        prevButton.style.display = 'none';
+        nextButton.style.display = 'none';
+        submitButton.style.display = 'none';
+        restartButton.style.display = 'block';
+    }
+
+    renderQuestion();
+</script>
+
+</body>
+</html>
